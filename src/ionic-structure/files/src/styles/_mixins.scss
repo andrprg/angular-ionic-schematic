@@ -4,13 +4,19 @@
 @function pxtovw($px, $base: 414px) {
   $result: #{math.div($px, $base) * 100}vw;
     @return $result;
-  }   
+}   
   
   
 // Функция для конвертации px в vh
 @function pxtovh($px, $base: 736px) {
     $result: #{math.div($px, $base) * 100}vh;
     @return $result;
-  }   
+}   
 
-
+// шрифт
+@mixin font($weight: 400, $size: 1rem, $color: false, $lh: 1.2) {
+  font-weight: $weight;
+  font-size: $size;
+  line-height: $lh;
+  @if $color { color: $color; }
+}

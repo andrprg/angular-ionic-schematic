@@ -1,7 +1,6 @@
 import { apply, applyTemplates, chain, MergeStrategy, mergeWith, move, Rule, SchematicContext, SchematicsException, Tree, url } from '@angular-devkit/schematics';
 import { join, normalize } from 'path';
-import { getWorkspace } from '@schematics/angular/utility/workspace';
-
+import { getWorkspace, updateWorkspace } from '@schematics/angular/utility/workspace';
 
 export async function setupOptions(host: Tree, options: any): Promise<Tree> {
   const workspace = await getWorkspace(host);
@@ -26,7 +25,7 @@ export function updateFileGlobalScss(): Rule {
     }
     
     const content = tree.read(globalScssPath)?.toString('utf-8') || '';
-    const importToAdd = '@use "./assets/scss/reset" as *;\n@use "./src/theme/colors.scss" as *;\n';
+    const importToAdd = '@use "styles/reset" as *;\n@use "styles/index" as *;\n';
     
     
     if (content.includes(importToAdd.trim())) {
@@ -50,7 +49,7 @@ function deleteFiles(tree: Tree, folderPath: string, _context: SchematicContext)
       const dir = tree.getDir(folderPath);
       const hasContent = dir.subdirs.length > 0 || dir.subfiles.length > 0;
       if (hasContent) {
-        dir.subfiles.forEach((file) => tree.delete(`${folderPath}${file}`));         
+        dir.subfiles.forEach((file) => tree.delete(`${folderPath}${file}`));
         _context.logger.info(`Папка ${folderPath} успешно удалена со всем содержимым`);
       } else {
         // Если папка пустая, просто удаляем
@@ -63,7 +62,7 @@ function deleteFiles(tree: Tree, folderPath: string, _context: SchematicContext)
     }
   } else {
     _context.logger.info(`Папка ${folderPath} не существует`);
-  }  
+  }
 }
 
 export function deleteFolder(_options: any, _context: SchematicContext): Rule {
@@ -76,16 +75,48 @@ export function deleteFolder(_options: any, _context: SchematicContext): Rule {
   }
 }
 
+export function addStylePreprocessorOptions(): Rule {
+  return updateWorkspace(workspace => {
+    // Получаем все имена проектов
+    const projectNames = Array.from(workspace.projects.keys());
+    
+    // Можно выбрать первый проект (часто это default проект)
+    const projectName = projectNames[0];
+    const project = workspace.projects.get(projectName);
+    
+    if (!project) {
+      throw new Error(`Project "${projectName}" not found in workspace`);
+    }
+
+    const buildTarget = project.targets.get('build');
+
+    // Добавляем для build target
+    if (buildTarget) {
+      if (!buildTarget.options) {
+        buildTarget.options = {};
+      }
+      
+      buildTarget.options.stylePreprocessorOptions = {
+        includePaths: [
+          'src/styles',
+        ]
+      };
+    }
+  });
+}
+
+
 export function ionicStructureSchematic(_options: any): Rule {
   return async (tree: Tree, _context: SchematicContext) => {
     await setupOptions(tree, _options);
-    
+
     const movePath = normalize(_options.path + '/');
     const templateSource = apply(url('./files/src'), [
       applyTemplates({ ..._options }),
       move(movePath)
     ]);
     return chain([
+      addStylePreprocessorOptions(),
       deleteFolder(_options, _context),
       updateFileGlobalScss(),
       mergeWith(templateSource, MergeStrategy.Overwrite),

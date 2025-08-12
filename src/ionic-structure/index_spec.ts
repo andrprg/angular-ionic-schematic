@@ -26,7 +26,9 @@ describe('ionic-structure-schematic', () => {
             projectType: 'application',
             prefix: 'app',
             schematics: {},
-            architect: {},
+            architect: {
+              build: {              }
+            },
           },
         }
       })
@@ -51,8 +53,16 @@ describe('ionic-structure-schematic', () => {
     expect(resultTree.files).toContain('/src/app/data/interceptors/loading.interceptor.ts');         
   });
 
+  it('должны быть обновлен angular.json', async () => {
+    const initialContent = 'stylePreprocessorOptions';
+
+    const resultTree = await testRunner.runSchematic('ionic-structure', {}, appTree);
+    const content = resultTree.readContent('angular.json');
+    expect(content).toContain(initialContent);
+  }); 
+
   it('должны быть добавлены @use в файл global.scss', async () => {
-    const initialContent = '@use "./assets/scss/reset" as *;\n@use "./src/theme/colors.scss" as *;\n';
+    const initialContent = '@use "styles/reset" as *;\n@use "styles/index" as *;\n';
 
     const resultTree = await testRunner.runSchematic('ionic-structure', {}, appTree);
     const content = resultTree.readContent('src/global.scss');

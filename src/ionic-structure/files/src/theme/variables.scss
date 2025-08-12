@@ -1,6 +1,10 @@
 // For information on how to create your own theme, please see:
 // http://ionicframework.com/docs/theming/
 
+:root {
+  --color-FFC107: #ffc107;
+}
+
 body.light {
     --ion-background-color: lightgray;
     --ion-text-color: black;

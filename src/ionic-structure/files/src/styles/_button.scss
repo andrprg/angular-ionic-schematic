@@ -1,0 +1,9 @@
+@use 'mixins' as *;
+
+.btn-full {
+  --background: var(--color-FFC107);
+  --color: #dadd1d; 
+    width: 90%;
+    height: pxtovh(70px);
+    --border-radius: #{pxtovw(100px)};
+}
